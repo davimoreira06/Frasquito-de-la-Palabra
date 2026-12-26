@@ -1,5 +1,11 @@
-// Cole aqui a URL HTTPS do checkout da Hotmart quando estiver disponível.
-const checkoutHotmart = "";
+// Checkout da Hotmart. O checkoutMode=10 é o que mostra os dois order bumps.
+const checkoutHotmart = "https://pay.hotmart.com/F109189767H?checkoutMode=10";
+// Leva para o checkout e repassa as UTMs do anúncio.
+function irAlCheckout() {
+  const url = new URL(checkoutHotmart);
+  new URLSearchParams(location.search).forEach((valor, nome) => url.searchParams.set(nome, valor));
+  location.assign(url);
+}
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const nav = $('#nav'), hamb = $('#hamb');
@@ -65,7 +71,7 @@ for(const element of [$('#mainpic'),$('#zoompic')]){
     }
   },{passive:false});
 }
-$$('.order').forEach(b=>b.onclick=()=>pedido.showModal());
+$$('.order').forEach(b=>b.onclick=irAlCheckout);
 if(checkoutHotmart.startsWith('https://')){
   const pay=$('#pay');
   pay.disabled=false;pay.textContent="Continuar al pago";$('#preview').hidden=true;
