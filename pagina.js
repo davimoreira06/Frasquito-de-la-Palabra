@@ -1,25 +1,12 @@
 // Checkout da Hotmart. O checkoutMode=10 é o que mostra os dois order bumps.
 const checkoutHotmart = "https://pay.hotmart.com/F109189767H?checkoutMode=10";
-// Avisa o Meta do início de checkout, leva para o checkout e repassa as UTMs do anúncio.
-// Na Hotmart, "Visitas na Página de pagamento" fica desmarcado para não contar duas vezes.
-let saindo = false;
+// Leva para o checkout e repassa as UTMs do anúncio.
+// A página não tem pixel: a Hotmart envia ao Meta o início de checkout e a compra.
 function irAlCheckout() {
-  if (saindo) return;
-  saindo = true;
   const url = new URL(checkoutHotmart);
   new URLSearchParams(location.search).forEach((valor, nome) => url.searchParams.set(nome, valor));
-  try {
-    fbq('track', 'InitiateCheckout', {
-      content_name: 'Kit Digital Frasquito de la Palabra',
-      value: 9.90,
-      currency: 'USD'
-    });
-  } catch (e) {}
-  // Pequena espera para o aviso sair antes de trocar de página.
-  setTimeout(() => location.assign(url), 300);
+  location.assign(url);
 }
-// Libera o botão de novo quando a pessoa volta do checkout.
-addEventListener('pageshow', () => { saindo = false; });
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const nav = $('#nav'), hamb = $('#hamb');
