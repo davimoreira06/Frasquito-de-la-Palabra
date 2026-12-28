@@ -1,12 +1,5 @@
 // Checkout da Hotmart. O checkoutMode=10 é o que mostra os dois order bumps.
 const checkoutHotmart = "https://pay.hotmart.com/F109189767H?checkoutMode=10";
-// Leva para o checkout e repassa as UTMs do anúncio.
-// A página não tem pixel: a Hotmart envia ao Meta o início de checkout e a compra.
-function irAlCheckout() {
-  const url = new URL(checkoutHotmart);
-  new URLSearchParams(location.search).forEach((valor, nome) => url.searchParams.set(nome, valor));
-  location.assign(url);
-}
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const nav = $('#nav'), hamb = $('#hamb');
@@ -17,7 +10,7 @@ function menu(open) {
 hamb.onclick = () => menu(!nav.classList.contains('show'));
 document.addEventListener('click',e => {if(!hamb.contains(e.target)) menu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
-const viewer=$('#viewer'), pedido=$('#pedido');
+const viewer=$('#viewer');
 const thumbs=$$('.photofoot button');
 thumbs.forEach(b=>$('#viewer .thumbs').append(b.cloneNode(true)));
 let current=0;
@@ -72,11 +65,17 @@ for(const element of [$('#mainpic'),$('#zoompic')]){
     }
   },{passive:false});
 }
-$$('.order').forEach(b=>b.onclick=irAlCheckout);
-if(checkoutHotmart.startsWith('https://')){
-  const pay=$('#pay');
-  pay.disabled=false;pay.textContent="Continuar al pago";$('#preview').hidden=true;
-  pay.onclick=()=>location.assign(checkoutHotmart);
+// Mantener la atribución sin registrar otro evento InitiateCheckout.
+const destino = new URL(checkoutHotmart);
+for (const [key,value] of new URLSearchParams(location.search)) {
+  if (key !== 'checkoutMode') destino.searchParams.append(key,value);
+}
+for (const link of $$('a[data-cta]')) {
+  link.href = destino.href;
+  link.addEventListener('click', () => {
+    const path = '/api/cta?pos=' + encodeURIComponent(link.dataset.cta);
+    fetch(path, {method:'POST', keepalive:true, credentials:'omit', referrerPolicy:'no-referrer'}).catch(()=>{});
+  });
 }
 const sticky=$('.sticky'), hero=$('.hero'), offer=$('#oferta'), last=$('#cierre');
 function dock(){
@@ -87,33 +86,6 @@ addEventListener('scroll',dock,{passive:true});addEventListener('resize',dock);d
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 
-// Rolagem até o resumo, interrompível por toque, roda ou teclado.
-function mostrarResumo(event) {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  const start = window.scrollY;
-  const distance = offer.getBoundingClientRect().top - 12;
-  const duration = reduced.matches ? 0 : Math.min(1450, 320 + 12 * Math.sqrt(Math.abs(distance)));
-  const controller = new AbortController();
-  const cancel = () => controller.abort();
-  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'popstate']) {
-    window.addEventListener(type, cancel, {passive:true, signal:controller.signal});
-  }
-  const begin = performance.now();
-  function frame(now) {
-    if (controller.signal.aborted) return;
-    const t = duration ? Math.min(1, Math.max(0, (now - begin) / duration)) : 1;
-    const progress = t * t * (3 - 2 * t);
-    const target = window.scrollY + offer.getBoundingClientRect().top - 12;
-    window.scrollTo({top:start + (target - start) * progress, behavior:'instant'});
-    if (t < 1) return requestAnimationFrame(frame);
-    cancel();
-    offer.focus({preventScroll:true});
-  }
-  if (location.hash !== '#oferta') history.pushState(null, '', '#oferta');
-  requestAnimationFrame(frame);
-}
-$$('a.action[href="#oferta"]').forEach(link => link.addEventListener('click', mostrarResumo));
 const belt=$('.belt');
 const promo=belt.firstElementChild;
 for(let i=0;i<11;i++){
