@@ -528,3 +528,18 @@ footer p strong{color:var(--plum)}
  .hero .year{font-size:.92rem}
  .hero .pitch .action{margin-top:8px}
 }
+
+.moments{padding-bottom:0}
+.ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:980px;margin:auto}
+.ideas article{display:grid;grid-template-columns:44px 1fr;gap:6px 16px;align-content:start;background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px}
+.ideas article>.icon{background:var(--pink);color:var(--rose);width:44px;height:44px;padding:10px;border-radius:50%;grid-row:span 2}
+.ideas h3{color:var(--plum);font:400 1.52rem/1.15 Display,serif;letter-spacing:-.02em;margin:4px 0}
+.ideas p{margin:0;font-size:1.02rem;line-height:1.52}
+.hero .discover{margin-bottom:14px}
+@media(max-width:760px){
+ .ideas{grid-template-columns:1fr;gap:12px}
+ .ideas article{padding:18px;grid-template-columns:36px 1fr;gap:6px 10px}
+ .ideas article>.icon{width:36px;height:36px;grid-row:auto;padding:8px}
+ .ideas p{grid-column:1/-1;font-size:1rem}
+ .hero .discover{font-size:clamp(.9rem,4.2vw,1.04rem);gap:6px}
+}

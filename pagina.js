@@ -77,10 +77,10 @@ for (const link of $$('a[data-cta]')) {
     fetch(path, {method:'POST', keepalive:true, credentials:'omit', referrerPolicy:'no-referrer'}).catch(()=>{});
   });
 }
-const sticky=$('.sticky'), hero=$('.hero'), offer=$('#oferta'), last=$('#cierre');
+const sticky=$('.sticky'), kits=$('#kits'), offer=$('#oferta'), last=$('#cierre');
 function dock(){
   let r=offer.getBoundingClientRect();
-  sticky.hidden=hero.getBoundingClientRect().bottom>0 || (r.top<innerHeight && r.bottom>0) || last.getBoundingClientRect().top<innerHeight;
+  sticky.hidden=kits.getBoundingClientRect().bottom>0 || (r.top<innerHeight && r.bottom>0) || last.getBoundingClientRect().top<innerHeight;
 }
 addEventListener('scroll',dock,{passive:true});addEventListener('resize',dock);dock();
 
