@@ -86,6 +86,34 @@ function dock(){
 addEventListener('scroll',dock,{passive:true});addEventListener('resize',dock);dock();
 
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+
+// Rolagem até o resumo, interrompível por toque, roda ou teclado.
+function mostrarResumo(event) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  const start = window.scrollY;
+  const distance = offer.getBoundingClientRect().top - 12;
+  const duration = reduced.matches ? 0 : Math.min(1450, 320 + 12 * Math.sqrt(Math.abs(distance)));
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'popstate']) {
+    window.addEventListener(type, cancel, {passive:true, signal:controller.signal});
+  }
+  const begin = performance.now();
+  function frame(now) {
+    if (controller.signal.aborted) return;
+    const t = duration ? Math.min(1, Math.max(0, (now - begin) / duration)) : 1;
+    const progress = t * t * (3 - 2 * t);
+    const target = window.scrollY + offer.getBoundingClientRect().top - 12;
+    window.scrollTo({top:start + (target - start) * progress, behavior:'instant'});
+    if (t < 1) return requestAnimationFrame(frame);
+    cancel();
+    offer.focus({preventScroll:true});
+  }
+  if (location.hash !== '#oferta') history.pushState(null, '', '#oferta');
+  requestAnimationFrame(frame);
+}
+$$('a.action[href="#oferta"]').forEach(link => link.addEventListener('click', mostrarResumo));
 const belt=$('.belt');
 const promo=belt.firstElementChild;
 for(let i=0;i<11;i++){
